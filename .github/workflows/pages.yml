@@ -1,0 +1,45 @@
+name: Deploy Tiny Match to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble site (decode base64 binary assets)
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          cp index.html _site/
+          cp -r assets _site/assets
+          touch _site/.nojekyll
+          cd _b64
+          find . -type f -name '*.000' | while read -r first; do
+            base="${first%.000}"
+            mkdir -p "../_site/$(dirname "$base")"
+            cat "$base".[0-9][0-9][0-9] | base64 -d > "../_site/$base"
+          done
+          cd ..
+          echo "files in site: $(find _site -type f ! -name .nojekyll | wc -l)"
+          test "$(find _site -type f ! -name .nojekyll | wc -l)" -eq 94
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
