@@ -26,7 +26,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p _site
-          cp index.html _site/
+          cp index.html favicon.svg _site/
           cp -r assets _site/assets
           touch _site/.nojekyll
           cd _b64
@@ -37,7 +37,7 @@ jobs:
           done
           cd ..
           echo "files in site: $(find _site -type f ! -name .nojekyll | wc -l)"
-          test "$(find _site -type f ! -name .nojekyll | wc -l)" -eq 94
+          test "$(find _site -type f ! -name .nojekyll | wc -l)" -eq 95
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
