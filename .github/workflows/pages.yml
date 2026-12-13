@@ -26,9 +26,11 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p _site
-          cp index.html favicon.svg _site/
+          cp index.html favicon.svg manifest.webmanifest _site/
           cp -r assets _site/assets
           touch _site/.nojekyll
+          # drop stale hashed bundles that index.html no longer references
+          for f in _site/assets/index-*; do grep -q "$(basename "$f")" _site/index.html || rm -f "$f"; done
           cd _b64
           find . -type f -name '*.000' | while read -r first; do
             base="${first%.000}"
@@ -37,7 +39,7 @@ jobs:
           done
           cd ..
           echo "files in site: $(find _site -type f ! -name .nojekyll | wc -l)"
-          test "$(find _site -type f ! -name .nojekyll | wc -l)" -eq 95
+          test "$(find _site -type f ! -name .nojekyll | wc -l)" -eq 107
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
