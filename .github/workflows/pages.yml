@@ -39,7 +39,7 @@ jobs:
           done
           cd ..
           echo "files in site: $(find _site -type f ! -name .nojekyll | wc -l)"
-          test "$(find _site -type f ! -name .nojekyll | wc -l)" -eq 135
+          test "$(find _site -type f ! -name .nojekyll | wc -l)" -eq 325
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
